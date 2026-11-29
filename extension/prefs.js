@@ -87,12 +87,13 @@ export default class GlancePreferences extends ExtensionPreferences {
         page.add(edges);
 
         const shrinking = new Adw.PreferencesGroup({title: 'Shrinking'});
-        shrinking.add(this._spinRow(settings, 'glance-zone-percent', 'Start shrinking at',
+        const start = this._spinRow(settings, 'glance-zone-percent', 'Start shrinking at',
             "The window's edge's distance from the screen edge, in percent of the screen width " +
-            '(height for the top and bottom)', 5, 50, 1, 0));
+            '(height for the top and bottom)', 5, 50, 1, 0);
+        shrinking.add(start);
         shrinking.add(this._spinRow(settings, 'glance-smallest-percent', 'Shrink down to',
-            'The smallest a window gets before the edge zone, in percent of its full size',
-            15, 90, 5, 0));
+            'The smallest a window gets before the edge zone, and in the Super+triple-click grid, ' +
+            'in percent of its full size', 15, 90, 5, 0));
         page.add(shrinking);
 
         const shaking = new Adw.PreferencesGroup({title: 'Shaking'});
@@ -106,10 +107,12 @@ export default class GlancePreferences extends ExtensionPreferences {
         shaking.add(scatter);
         page.add(shaking);
 
-        // The rest only matters with stashing on somewhere.
+        // Where shrinking starts and shaking only matter with stashing on
+        // somewhere; the smallest size also sets the Super+triple-click grid's
+        // (see declutter.js), which stashes anyway.
         const sync = () => {
             const on = EDGES.some(([edge]) => settings.get_boolean(`stash-${edge}`));
-            shrinking.sensitive = shaking.sensitive = on;
+            start.sensitive = shaking.sensitive = on;
         };
         for (const [edge] of EDGES)
             settings.connect(`changed::stash-${edge}`, sync);

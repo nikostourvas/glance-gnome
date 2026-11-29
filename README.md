@@ -152,7 +152,9 @@ In the extension's preferences (the Extensions app, Extension Manager, or
   is 25%).
 - **Shrink down to:** the smallest a window gets before the edge zone, in
   percent of its size (15-90%, default 70%; Glance's is 15%); in the edge zone
-  of an edge that parks, it goes on to tile size.
+  of an edge that parks, it goes on to tile size. It also sets the smallest
+  stash in the Super + triple-click grid, so it stays adjustable with
+  stashing off.
 - **Shake stashes instead of parking** (on by default): shaking a window, or
   Super+double-clicking the desktop, puts the other windows (and the
   stashes already there) in a column at each side stashing is on at,
