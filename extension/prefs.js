@@ -54,6 +54,13 @@ export default class GlancePreferences extends ExtensionPreferences {
         this._edgeSwitches(settings, 'park', edges);
         page.add(edges);
 
+        const tiles = new Adw.PreferencesGroup({title: 'Tiles'});
+        tiles.add(this._spinRow(settings, 'tile-length', 'Tile length along the edge',
+            'The most room a tile takes along its edge, in pixels: its height at the left and ' +
+            'right, its width at the top and bottom. Tiles are at most 180 px either way.',
+            60, 180, 10, 0));
+        page.add(tiles);
+
         const zone = new Adw.PreferencesGroup({title: 'Dragging'});
         zone.add(this._spinRow(settings, 'zone-percent', 'Edge zone width',
             'How close to an edge the pointer must come for a dragged window to shrink to tile ' +

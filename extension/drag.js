@@ -20,7 +20,7 @@ import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import * as G from './geometry.js';
-import {enabledEdges, glanceSmallest, glanceZoneFraction, stashEdges, zoneFraction} from './config.js';
+import {enabledEdges, glanceSmallest, glanceZoneFraction, stashEdges, tileLength, zoneFraction} from './config.js';
 import {superHeld} from './declutter.js';
 import {Ticker, clearDrawn, frameRect, setDrawn} from './draw.js';
 import {workAreaOf} from './parking.js';
@@ -157,7 +157,13 @@ export class WindowDrag {
         drag.parks = edge !== null && parkAt.includes(edge);
         drag.stashes = edge !== null && stashAt.includes(edge);
         drag.inZone = drag.parks && toScreen[edge] < zone;
-        const total = Math.max(rule, G.parkingScale(original));
+        // The smallest it gets: toward an edge that parks, the size of its
+        // tile there (G.tileScale; no smaller than the edge rules go), else
+        // parking size.
+        drag.tile = drag.parks
+            ? Math.max(G.minScale, G.tileScale(edge, original, tileLength(this._settings)))
+            : G.parkingScale(original);
+        const total = Math.max(rule, drag.tile);
         drag.total = total;
 
         // The scale to draw the current frame at (a parked app may have been
@@ -169,11 +175,10 @@ export class WindowDrag {
         let y = drag.attached ? py + (frame.y - py) * scale : py - drag.gy * height;
         // As it shrinks it also slides onto the screen, in step with the
         // shrinking: not at all at full size (a window may hang off an edge
-        // when the pointer gets near it), fully at parking size (or, at an
+        // when the pointer gets near it), fully at tile size (or, at an
         // edge that only stashes, at the smallest stash size). Then the
         // pointer may leave the grabbed spot.
-        const floor = drag.stashes && !drag.parks ? Math.max(smallest, G.parkingScale(original))
-            : G.parkingScale(original);
+        const floor = drag.stashes && !drag.parks ? Math.max(smallest, drag.tile) : drag.tile;
         const onto = floor < 1 ? G.clamp((1 - total) / (1 - floor), 0, 1) : 1;
         x += G.shiftOntoScreen(x, width, screen) * onto;
         y += G.shiftInto(y, height, screen.y, screen.height) * onto;
@@ -233,7 +238,7 @@ export class WindowDrag {
         // Stashed short of the edge zone and of parking size, or anywhere
         // at an edge that doesn't park.
         const shrunk = drag.total < G.parkBelow;
-        if (shrunk && drag.stashes && (!drag.parks || (!drag.inZone && drag.total > G.parkingScale(original)))) {
+        if (shrunk && drag.stashes && (!drag.parks || (!drag.inZone && drag.total > drag.tile))) {
             this._parking.stash(window, drag.drawn, original, drag.monitor, drag.edge, drag.origin);
         } else if (shrunk && drag.parks) {
             this._parking.drop(window, drag.drawn, original, drag.monitor, drag.edge, drag.origin);

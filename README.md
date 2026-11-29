@@ -37,12 +37,13 @@ Key mechanics:
   shrinks on to tile size in the edge zone. Toward an edge that only
   parks, it stays full size until the pointer enters the edge zone, then
   shrinks around the pointer, the closer to the edge the smaller.
-- **Dropping it in the zone parks it** as a 180 px tile. The tiles of each
-  edge keep to a centered line, which rearranges itself as windows come
-  and go. A line too long for its edge shrinks its tiles together, down to
-  two thirds of their size, and beyond that overlaps them evenly, so every
-  tile stays on screen with a part showing. Each tile shows its app's
-  icon, as the overview does.
+- **Dropping it in the zone parks it** as a tile, at most 180 px on its
+  longer side and 120 px along its edge (see Settings), whatever the
+  window's shape. The tiles of each edge keep to a centered line, which
+  rearranges itself as windows come and go. A line too long for its edge
+  shrinks its tiles together, down to two thirds of their size, and beyond
+  that overlaps them evenly, so every tile stays on screen with a part
+  showing. Each tile shows its app's icon, as the overview does.
 - **Tiles stay usable.** You can click, type and scroll in them, and their
   menus open. The app keeps its size; it is only drawn small.
 - **Hover over a tile to read it:** it grows in place to the window's full
@@ -122,6 +123,10 @@ In the extension's preferences (the Extensions app, Extension Manager, or
 - **Park at:** which screen edges park windows (left and right by default).
   The top and bottom rows sit inside the usable area, below the top bar and
   above any bottom panel. The bottom works best on large screens.
+- **Tile length along the edge:** the most room a tile takes along its
+  edge, in pixels (60-180, default 120): its height in a column at the
+  left or right, its width in a row at the top or bottom. Lower it to fit
+  more tiles on an edge; at 180, only the 180 px limit applies.
 - **Edge zone width:** how close to an edge the pointer must come, in
   percent of the screen width (1-20%, default 2%), for a dragged window to
   shrink and park.

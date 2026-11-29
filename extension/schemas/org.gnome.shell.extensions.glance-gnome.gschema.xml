@@ -28,6 +28,12 @@
       <summary>Edge zone width, in percent of the screen width</summary>
       <description>How close to an enabled screen edge the pointer must come for a dragged window to shrink, and to park when dropped.</description>
     </key>
+    <key name="tile-length" type="i">
+      <range min="60" max="180"/>
+      <default>120</default>
+      <summary>Parking: the most room a tile takes along its edge, in pixels</summary>
+      <description>Its height in a column at the left or right, its width in a row at the top or bottom. Tiles are otherwise 180 px on their longer side.</description>
+    </key>
     <key name="stash-left" type="b">
       <default>true</default>
       <summary>Stash windows at the left screen edge</summary>

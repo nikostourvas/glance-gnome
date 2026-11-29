@@ -40,6 +40,12 @@ export function zoneFraction(settings) {
     return settings.get_double('zone-percent') / 100;
 }
 
+// The most room a tile takes along its edge (its height at a side, its
+// width at the top or bottom), in pixels.
+export function tileLength(settings) {
+    return settings.get_int('tile-length');
+}
+
 // Stashing: where shrinking starts, as a fraction of the screen's width
 // (its height for the top and bottom) from an edge, and the smallest a
 // window gets before the edge zone, as a fraction of full size.

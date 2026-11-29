@@ -124,14 +124,23 @@ export function parkingScale(original) {
     return clamp(parkingMinSize / Math.max(original.width, original.height), minScale, 1);
 }
 
-// A parking tile: a window of full size `original` drawn parkingTile on its
-// longer side (less for a window smaller than that at parking size),
-// against `edge` (for the top and bottom, the work area `area`'s: below the
-// top bar, above any bottom panel), centered at `center` along it (y at a
-// side, x at the top or bottom), kept on screen.
-export function parkingTileRect(edge, original, center, screen, area) {
+// The scale of a parking tile of a window of full size `original` at
+// `edge`: parkingTile on its longer side (less for a window smaller than
+// that at parking size), and no more than `maxLength` along the edge (its
+// height at a side, its width at the top or bottom: the tile length
+// setting).
+export function tileScale(edge, original, maxLength = parkingTile) {
     const longer = Math.max(original.width, original.height);
-    const factor = Math.min(parkingTile, longer * parkingScale(original)) / longer;
+    const along = original[lineAxis(edge).size];
+    return Math.min(Math.min(parkingTile, longer * parkingScale(original)) / longer, maxLength / along);
+}
+
+// A parking tile (at tileScale) against `edge` (for the top and bottom, the
+// work area `area`'s: below the top bar, above any bottom panel), centered
+// at `center` along it (y at a side, x at the top or bottom), kept on
+// screen.
+export function parkingTileRect(edge, original, center, screen, area, maxLength = parkingTile) {
+    const factor = tileScale(edge, original, maxLength);
     const width = original.width * factor;
     const height = original.height * factor;
     if (isRow(edge)) {

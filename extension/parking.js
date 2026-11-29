@@ -13,7 +13,7 @@ import Meta from 'gi://Meta';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import * as G from './geometry.js';
-import {EDGE_SETTINGS, STASH_SETTINGS, enabledEdges, stashEdges} from './config.js';
+import {EDGE_SETTINGS, STASH_SETTINGS, enabledEdges, stashEdges, tileLength} from './config.js';
 import {Ticker, clearDrawn, forgetDrawn, frameRect, setDrawn} from './draw.js';
 import {TileIcons} from './icons.js';
 
@@ -101,6 +101,8 @@ export class ParkedWindows {
         // _edgesChanged).
         for (const key of EDGE_SETTINGS)
             settings.connectObject(`changed::${key}`, () => this._edgesChanged(), this);
+        // A new tile length: the tiles take it (see _relayout).
+        settings.connectObject('changed::tile-length', () => this._queueRelayout(), this);
         // Stashing switched off at an edge: its stashes get their full size
         // back.
         for (const key of STASH_SETTINGS)
@@ -177,7 +179,8 @@ export class ParkedWindows {
         center ??= G.lineCenter(edge, held ? parked.shown : frame);
         if (origin === undefined)
             origin = held ? parked.origin : frame;
-        const place = G.parkingTileRect(edge, original, center, screenOf(monitor), workAreaOf(monitor));
+        const place = G.parkingTileRect(edge, original, center, screenOf(monitor), workAreaOf(monitor),
+            tileLength(this._settings));
         this.release(window);
         this.park(window, place, original, monitor, {from, edge, origin});
     }
@@ -574,7 +577,8 @@ export class ParkedWindows {
             const bounds = G.lineBounds(edge, screen, area);
             items.forEach(({window, parked}, i) => {
                 const center = bounds.start + bounds.length * (i + 0.5) / items.length;
-                const place = G.parkingTileRect(edge, parked.original, center, screen, area);
+                const place = G.parkingTileRect(edge, parked.original, center, screen, area,
+                    tileLength(this._settings));
                 this.park(window, place, parked.original, monitor,
                     {from: displayRect(parked), edge, origin: parked.origin});
             });
