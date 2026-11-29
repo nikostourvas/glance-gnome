@@ -46,9 +46,9 @@ Key mechanics:
 - **Tiles stay usable.** You can click, type and scroll in them, and their
   menus open. The app keeps its size; it is only drawn small.
 - **Hover over a tile to read it:** it grows in place to the window's full
-  size (at most 60% of the screen wide), and the other tiles in its line
-  move out of the way. Move onto another tile to switch to it; leave and it
-  shrinks back.
+  size (smaller only if the window is bigger than the screen), and the
+  other tiles in its line move out of the way. Move onto another tile to
+  switch to it; leave and it shrinks back.
 - **Dragging a tile back into the middle** gives the window its size back,
   where it is dropped. Tiles are easiest to grab with Super+drag, from
   anywhere in the tile.

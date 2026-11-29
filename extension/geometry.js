@@ -21,10 +21,9 @@ export const arrangeGap = 8;
 export const crowdedScale = 2 / 3;
 // Glides into place, in milliseconds.
 export const animationTime = 180;
-// Hover previews: a parking tile grows to its app's real size (but no
-// wider than previewMaxWidth of the screen) after previewDelay (ms) over
-// it, and shrinks back previewGrace after the pointer leaves.
-export const previewMaxWidth = 0.6;
+// Hover previews: a parking tile grows to its app's real size after
+// previewDelay (ms) over it, and shrinks back previewGrace after the
+// pointer leaves.
 export const previewDelay = 300;
 export const previewGrace = 300;
 // Shaking a dragged window: this many changes of horizontal direction

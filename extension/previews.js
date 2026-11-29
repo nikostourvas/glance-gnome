@@ -1,7 +1,7 @@
 // Hover previews: hovering a parking tile grows it in place to its app's
-// real size (1:1, so sharp, no wider than previewMaxWidth of the screen
-// unless it is an X11 app, which gets clicks only at 1:1; Glance grows it
-// 2.5x), against its screen edge, centered on its spot. The
+// real size (1:1, so sharp and as easy to use as at full size; shrunk only
+// if it is larger than the screen; Glance grows it 2.5x), against its
+// screen edge, centered on its spot. The
 // other tiles in its line (a column at a side, a row at the top or bottom) move
 // aside, so the pointer can roam the preview (Glance leaves them under
 // it). The first preview opens after previewDelay; moving onto another tile
@@ -167,7 +167,7 @@ export class HoverPreviews {
     }
 
     // The app at its real size (no taller than the work area, no wider than
-    // previewMaxWidth of the screen, or the screen for an X11 app: see
+    // the screen; at 1:1 its frame goes there too, see
     // ParkedWindows.setPreview), against its edge, centered along it on its
     // spot (where it is now, home or aside), but moved to leave room for at
     // least one tile of its line on each side, as long as the pointer stays
@@ -179,10 +179,7 @@ export class HoverPreviews {
         const area = workAreaOf(parked.monitor);
         const frame = frameRect(window);
         const spot = parked.aside ?? parked.shown;
-        const maxWidth = window.get_client_type() === Meta.WindowClientType.X11
-            ? screen.width
-            : screen.width * G.previewMaxWidth;
-        const scale = Math.min(1, area.height / frame.height, maxWidth / frame.width);
+        const scale = Math.min(1, area.height / frame.height, screen.width / frame.width);
         const rect = {width: frame.width * scale, height: frame.height * scale};
         // Across its line: against the edge.
         if (edge === G.Edge.TOP)
