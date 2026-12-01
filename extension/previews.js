@@ -5,8 +5,10 @@
 // other tiles in its line (a column at a side, a row at the top or bottom) move
 // aside, so the pointer can roam the preview (Glance leaves them under
 // it). The first preview opens after previewDelay; moving onto another tile
-// switches at once; leaving shrinks it after previewGrace. Glance's
-// kwin/previews.cpp and docs/hover-previews.md.
+// switches at once; leaving shrinks it after previewGrace. A tile another
+// window covers under the pointer (a fullscreen video, say) doesn't open:
+// hovering there is hovering that window. Glance's kwin/previews.cpp and
+// docs/hover-previews.md.
 //
 // X11 apps get clicks where their frame is, at 1:1, not where they are
 // drawn. So that a stash or tile of one can be used as drawn, small, its
@@ -88,6 +90,18 @@ export class HoverPreviews {
         return global.display.sort_windows_by_stacking(inside.length ? inside : found).at(-1);
     }
 
+    // Whether a window other than a tile is drawn over `window` at (x, y):
+    // above it in the stack, its drawing there.
+    _coveredAt(window, x, y) {
+        const workspace = global.workspace_manager.get_active_workspace();
+        const windows = global.display.sort_windows_by_stacking(global.get_window_actors()
+            .map(a => a.meta_window)
+            .filter(w => w === window || (w.showing_on_its_workspace() && w.located_on_workspace(workspace) &&
+                !this._parking.isParked(w))));
+        return windows.slice(windows.indexOf(window) + 1)
+            .some(w => contains(this._parking.drawnRect(w), x, y));
+    }
+
     // The stash or tile of an X11 app drawn at (x, y), if no other window
     // is over it there.
     _x11HeldAt(x, y) {
@@ -131,12 +145,14 @@ export class HoverPreviews {
         const held = this._x11HeldAt(x, y);
         if (held)
             this._alignX11(held, x, y);
-        if (preview && contains(this._parking.get(preview).preview, x, y)) {
+        if (preview && contains(this._parking.get(preview).preview, x, y) && !this._coveredAt(preview, x, y)) {
             this._stopOpen();
             this._stopClose();
             return;
         }
-        const icon = this._iconAt(x, y);
+        let icon = this._iconAt(x, y);
+        if (icon && this._coveredAt(icon, x, y))
+            icon = null;
         if (!icon) {
             this._stopOpen();
             this._candidate = null;
@@ -160,7 +176,9 @@ export class HoverPreviews {
             this._candidate = icon;
             this._openTimer = this._after(G.previewDelay, () => {
                 this._openTimer = 0;
-                if (this._candidate && this._parking.isParked(this._candidate))
+                const [px, py] = global.get_pointer();
+                if (this._candidate && this._parking.isParked(this._candidate) &&
+                    !this._coveredAt(this._candidate, px, py))
                     this._open(this._candidate);
             });
         }
