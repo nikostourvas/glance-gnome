@@ -15,7 +15,7 @@ import * as G from './geometry.js';
 const drawn = new Map();
 const popups = new Set();
 
-const POPUP_TYPES = new Set([
+export const POPUP_TYPES = new Set([
     Meta.WindowType.DROPDOWN_MENU,
     Meta.WindowType.POPUP_MENU,
     Meta.WindowType.TOOLTIP,

@@ -5,7 +5,8 @@
 // other tiles in its line (a column at a side, a row at the top or bottom) move
 // aside, so the pointer can roam the preview (Glance leaves them under
 // it). The first preview opens after previewDelay; moving onto another tile
-// switches at once; leaving shrinks it after previewGrace. A tile another
+// switches at once; leaving shrinks it after previewGrace, unless a menu or
+// dialog of it is open (it stays under it until that closes). A tile another
 // window covers under the pointer (a fullscreen video, say) doesn't open:
 // hovering there is hovering that window. Glance's kwin/previews.cpp and
 // docs/hover-previews.md.
@@ -23,7 +24,7 @@ import Meta from 'gi://Meta';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import * as G from './geometry.js';
-import {frameRect} from './draw.js';
+import {POPUP_TYPES, frameRect} from './draw.js';
 import {screenOf, workAreaOf} from './parking.js';
 
 const BUTTONS = Clutter.ModifierType.BUTTON1_MASK | Clutter.ModifierType.BUTTON2_MASK |
@@ -45,6 +46,10 @@ export class HoverPreviews {
         this._preview = null;
         this._candidate = null;
         this._aside = new Set();
+        // Menus and dialogs of the preview watched for closing (see
+        // _heldOpenBy).
+        this._watched = new Set();
+        this._recheck = 0;
         this._openTimer = 0;
         this._closeTimer = 0;
         global.backend.get_cursor_tracker().connectObject(
@@ -53,6 +58,11 @@ export class HoverPreviews {
 
     destroy() {
         global.backend.get_cursor_tracker().disconnectObject(this);
+        for (const w of this._watched)
+            w.disconnectObject(this);
+        this._watched.clear();
+        if (this._recheck)
+            GLib.source_remove(this._recheck);
         this._stopOpen();
         this._stopClose();
         this._clearAside();
@@ -90,16 +100,54 @@ export class HoverPreviews {
         return global.display.sort_windows_by_stacking(inside.length ? inside : found).at(-1);
     }
 
-    // Whether a window other than a tile is drawn over `window` at (x, y):
-    // above it in the stack, its drawing there.
+    // The menus, dialogs and tooltips `window` has open: shown windows
+    // transient for it (or for one of them); X11 menus may not say whose
+    // they are (or even that they are menus), so also menus and
+    // override-redirect windows of its process that don't.
+    _ownWindows(window) {
+        const workspace = global.workspace_manager.get_active_workspace();
+        return global.get_window_actors().map(a => a.meta_window).filter(w => w !== window &&
+            w.showing_on_its_workspace() && w.located_on_workspace(workspace) &&
+            (w.find_root_ancestor() === window ||
+             (!w.get_transient_for() && (w.is_override_redirect() || POPUP_TYPES.has(w.get_window_type())) &&
+              w.get_pid() === window.get_pid())));
+    }
+
+    // Whether a window other than a tile, or than the menus and dialogs of
+    // `window`, is drawn over `window` at (x, y): above it in the stack, its
+    // drawing there.
     _coveredAt(window, x, y) {
         const workspace = global.workspace_manager.get_active_workspace();
+        const own = new Set(this._ownWindows(window));
         const windows = global.display.sort_windows_by_stacking(global.get_window_actors()
             .map(a => a.meta_window)
             .filter(w => w === window || (w.showing_on_its_workspace() && w.located_on_workspace(workspace) &&
-                !this._parking.isParked(w))));
+                !this._parking.isParked(w) && !own.has(w))));
         return windows.slice(windows.indexOf(window) + 1)
             .some(w => contains(this._parking.drawnRect(w), x, y));
+    }
+
+    // Whether the preview of `window` stays whatever the pointer does: while
+    // a menu or dialog of it is open (not just a tooltip), so it opens, over
+    // the window at full size, and can be used. When the last one goes, the
+    // pointer decides again.
+    _heldOpenBy(window) {
+        const own = this._ownWindows(window).filter(w => w.get_window_type() !== Meta.WindowType.TOOLTIP);
+        for (const w of own) {
+            if (this._watched.has(w))
+                continue;
+            this._watched.add(w);
+            w.connectObject('unmanaged', () => {
+                w.disconnectObject(this);
+                this._watched.delete(w);
+                if (!this._recheck)
+                    this._recheck = this._after(50, () => {
+                        this._recheck = 0;
+                        this._update();
+                    });
+            }, this);
+        }
+        return own.length > 0;
     }
 
     // The stash or tile of an X11 app drawn at (x, y), if no other window
@@ -145,7 +193,8 @@ export class HoverPreviews {
         const held = this._x11HeldAt(x, y);
         if (held)
             this._alignX11(held, x, y);
-        if (preview && contains(this._parking.get(preview).preview, x, y) && !this._coveredAt(preview, x, y)) {
+        if (preview && (this._heldOpenBy(preview) ||
+            (contains(this._parking.get(preview).preview, x, y) && !this._coveredAt(preview, x, y)))) {
             this._stopOpen();
             this._stopClose();
             return;

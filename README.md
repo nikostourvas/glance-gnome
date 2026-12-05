@@ -49,7 +49,8 @@ Key mechanics:
 - **Hover over a tile to read it:** it grows in place to the window's full
   size (smaller only if the window is bigger than the screen), and the
   other tiles in its line move out of the way. Move onto another tile to
-  switch to it; leave and it shrinks back.
+  switch to it; leave and it shrinks back. While one of its menus or
+  dialogs is open, it stays at full size under it.
 - **Dragging a tile back into the middle** gives the window its size back,
   where it is dropped. Tiles are easiest to grab with Super+drag, from
   anywhere in the tile.
